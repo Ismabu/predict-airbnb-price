@@ -13,7 +13,7 @@ tidymodels_prefer()
 
 # load training data
 
-load(here("data/airbnb_split_folds.rda"))
+load(here("attempt_1/data_vars/airbnb_split_folds.rda"))
 
 # load pre-processing/feature engineering/recipe
 

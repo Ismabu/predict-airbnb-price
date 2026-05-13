@@ -17,7 +17,7 @@ tidymodels_prefer()
 plan(multisession, workers = 15)
 
 # create resamples/folds ----
-load(here("data/airbnb_split_folds.rda"))
+load(here("attempt_2/data_vars/airbnb_split_folds.rda"))
 
 # basic recipe ----
 recipe_basic <- recipe(price ~., data = airbnb_train) |> 
@@ -62,5 +62,4 @@ dartvc_result <- DartVC(
 # 5. Identify the selected variables
 imp_var_dartvc <- colnames(check[dartvc_result$pos_idx])
 
-
-save(imp_var_dartvc, file = here("var_select/imp_var_dartvc.rda"))
+save(imp_var_dartvc, file = here("attempt_2/data_vars/imp_var_dartvc.rda"))

@@ -10,8 +10,8 @@ library(here)
 tidymodels_prefer()
 
 # load training data & variable selection results ----
-load(here("data/airbnb_split_folds.rda"))
-load(here("var_select/imp_var_dartvc.rda"))
+load(here("attempt_1/data_vars/airbnb_split_folds.rda"))
+load(here("attempt_1/data_vars/imp_var_dartvc.rda"))
 
 numeric_vars <- airbnb_train  |> 
   select(where(is.numeric)) |> 
@@ -66,7 +66,7 @@ recipe_linear <- recipe(price ~., data = airbnb_train) |>
   step_mutate(across(contains("year"), as.character)) |>
   step_novel(all_nominal_predictors()) |> 
   step_unknown(last_review_year, new_level = "None") |> 
-  step_string2factor(all_nominal_predictors()) |> 
+  step_string2factor(all_nominal_predictors()) |> #added for 1.1
   step_impute_median(all_numeric_predictors()) |> 
   step_impute_mode(all_nominal_predictors()) |> 
   step_dummy(all_nominal_predictors()) |> 
@@ -87,7 +87,7 @@ recipe_linear_yj <- recipe(price ~., data = airbnb_train) |>
   step_mutate(across(contains("year"), as.character)) |>
   step_novel(all_nominal_predictors()) |> 
   step_unknown(last_review_year, new_level = "None") |> 
-  step_string2factor(all_nominal_predictors()) |> 
+  step_string2factor(all_nominal_predictors()) |> #added for 1.1
   step_impute_median(all_numeric_predictors()) |> 
   step_impute_mode(all_nominal_predictors()) |> 
   step_YeoJohnson(bedrooms, accommodates) |> 
@@ -120,7 +120,7 @@ recipe_tree <- recipe(price ~., data = airbnb_train) |>
   step_mutate(across(contains("year"), as.character)) |>
   step_novel(all_nominal_predictors()) |> 
   step_unknown(last_review_year, new_level = "None") |> 
-  step_string2factor(all_nominal_predictors()) |> 
+  step_string2factor(all_nominal_predictors()) |> #added for 1.1
   step_impute_median(all_numeric_predictors()) |> 
   step_impute_mode(all_nominal_predictors()) |> 
   step_dummy(all_nominal_predictors(), one_hot = T) |> 
@@ -141,7 +141,7 @@ recipe_mars <- recipe(price ~., data = airbnb_train) |>
   step_mutate(across(contains("year"), as.character)) |>
   step_novel(all_nominal_predictors()) |> 
   step_unknown(last_review_year, new_level = "None") |> 
-  step_string2factor(all_nominal_predictors()) |> 
+  step_string2factor(all_nominal_predictors()) |> #added for 1.1
   step_impute_median(all_numeric_predictors()) |> 
   step_impute_mode(all_nominal_predictors()) |> 
   step_dummy(all_nominal_predictors()) |> 
@@ -157,7 +157,7 @@ recipe_mars_yj <- recipe(price ~., data = airbnb_train) |>
   step_mutate(across(contains("year"), as.character)) |>
   step_novel(all_nominal_predictors()) |> 
   step_unknown(last_review_year, new_level = "None") |> 
-  step_string2factor(all_nominal_predictors()) |> 
+  step_string2factor(all_nominal_predictors()) |> #added for 1.1
   step_impute_median(all_numeric_predictors()) |> 
   step_impute_mode(all_nominal_predictors()) |> 
   step_YeoJohnson(bedrooms, accommodates) |> 
@@ -176,7 +176,7 @@ recipe_nn <- recipe(price ~., data = airbnb_train) |>
   step_mutate(across(contains("year"), as.character)) |>
   step_novel(all_nominal_predictors()) |> 
   step_unknown(last_review_year, new_level = "None") |> 
-  step_string2factor(all_nominal_predictors()) |> 
+  step_string2factor(all_nominal_predictors()) |> #added for 1.1
   step_impute_median(all_numeric_predictors()) |> 
   step_impute_mode(all_nominal_predictors()) |> 
   step_dummy(all_nominal_predictors(), one_hot = T) |> 
@@ -193,7 +193,7 @@ recipe_nn_yj <- recipe(price ~., data = airbnb_train) |>
   step_mutate(across(contains("year"), as.character)) |>
   step_novel(all_nominal_predictors()) |> 
   step_unknown(last_review_year, new_level = "None") |> 
-  step_string2factor(all_nominal_predictors()) |> 
+  step_string2factor(all_nominal_predictors()) |> #added for 1.1
   step_impute_median(all_numeric_predictors()) |> 
   step_impute_mode(all_nominal_predictors()) |> 
   step_YeoJohnson(bedrooms, accommodates) |> 

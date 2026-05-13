@@ -18,7 +18,7 @@ tidymodels_prefer()
 plan(multisession, workers = 15)
 
 # load resamples ----
-load(here("data/airbnb_split_folds.rda"))
+load(here("attempt_1/data_vars/airbnb_split_folds.rda"))
 
 # load preprocessing/recipe ----
 load(here("attempt_1/recipes/recipe_nn.rda"))

@@ -5,7 +5,7 @@ library(tictoc)
 library(future)
 set.seed(123)
 
-load(here("data/airbnb_split_folds.rda"))
+load(here("attempt_1/data_vars/airbnb_split_folds.rda"))
 
 load(here("attempt_1/recipes/recipe_linear.rda"))
 load(here("attempt_1/recipes/recipe_linear_yj.rda"))

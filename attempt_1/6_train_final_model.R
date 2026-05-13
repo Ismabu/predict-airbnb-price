@@ -9,10 +9,10 @@ library(here)
 # Handle conflicts
 tidymodels_prefer()
 
-load(here("data/airbnb_split_folds.rda"))
-load(here("attempt_1/results/tune_bt.rda"))
-load(here("attempt_1/results/tune_rf.rda"))
-load(here("attempt_1/results/tune_nn.rda"))
+load("attempt_1/data_vars/airbnb_split_folds.rda")
+load("attempt_1/results/tune_bt.rda")
+load("attempt_1/results/tune_rf.rda")
+load("attempt_1/results/tune_nn.rda")
 
 
 final_flow_bt <- extract_workflow(tune_bt) |>

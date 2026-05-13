@@ -3,25 +3,25 @@
 # Load package(s) & set seed ----
 library(tidymodels)
 library(tidyverse)
-library(here)
+
 
 # Handle conflicts
 tidymodels_prefer()
 
-load(here("attempt_1/results/lm_fit.rda"))
-load(here("attempt_1/results/lm_fit_yj.rda"))
-load(here("attempt_1/results/tune_mars.rda"))
-load(here("attempt_1/results/tune_mars_yj.rda"))
-load(here("attempt_1/results/tune_svm_poly.rda"))
-load(here("attempt_1/results/tune_svm_poly_yj.rda"))
-load(here("attempt_1/results/tune_svm_radial.rda"))
-load(here("attempt_1/results/tune_svm_radial_yj.rda"))
-load(here("attempt_1/results/tune_rf.rda"))
-load(here("attempt_1/results/tune_bt.rda"))
-load(here("attempt_1/results/tune_nn.rda"))
-load(here("attempt_1/results/tune_nn_yj.rda"))
-load(here("attempt_1/results/tune_knn.rda"))
-load(here("attempt_1/results/tune_knn_yj.rda"))
+load("attempt_1/results/lm_fit.rda")
+load("attempt_1/results/lm_fit_yj.rda")
+load("attempt_1/results/tune_mars.rda")
+load("attempt_1/results/tune_mars_yj.rda")
+load("attempt_1/results/tune_svm_poly.rda")
+load("attempt_1/results/tune_svm_poly_yj.rda")
+load("attempt_1/results/tune_svm_radial.rda")
+load("attempt_1/results/tune_svm_radial_yj.rda")
+load("attempt_1/results/tune_rf.rda")
+load("attempt_1/results/tune_bt.rda")
+load("attempt_1/results/tune_nn.rda")
+load("attempt_1/results/tune_nn_yj.rda")
+load("attempt_1/results/tune_knn.rda")
+load("attempt_1/results/tune_knn_yj.rda")
 
 
 

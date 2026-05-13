@@ -1,11 +1,11 @@
 # L03 Variable Selection ----
-# Variable selection using random forest
+# Variable selection using lasso regression
 
-# Load package(s) ----
+# load package(s) ----
 library(tidyverse)
 library(tidymodels)
-library(future)
 library(tictoc)
+library(future)
 library(here)
 
 # handle common conflicts
@@ -15,15 +15,14 @@ tidymodels_prefer()
 plan(multisession, workers = 15)
 
 # create resamples/folds ----
-load(here("data/airbnb_split_folds.rda"))
+load(here("attempt_2/data_vars/airbnb_split_folds.rda"))
 
 set.seed(123)
 
-rf_folds <- airbnb_train |> 
+lasso_folds <- airbnb_train |> 
   vfold_cv(v = 5, repeats = 1, strata = price)
-
-
 # basic recipe ----
+
 recipe_basic <- recipe(price ~., data = airbnb_train) |> 
   step_rm(id) |> 
   step_date(host_since, first_review, last_review, features = "year",
@@ -42,61 +41,60 @@ recipe_basic <- recipe(price ~., data = airbnb_train) |>
                    host_identity_verified, host_response_time) |> 
   step_impute_knn(starts_with("review"), host_response_rate,
                   host_acceptance_rate, host_neighbourhood) |> 
-  step_dummy(all_nominal_predictors(), one_hot = T) |> 
-  step_zv(all_predictors())
+  step_dummy(all_nominal_predictors()) |> 
+  step_nzv(all_predictors()) |> 
+  step_normalize(all_predictors())
 
-# check <- recipe_basic |> 
-#   prep() |> 
-#   bake(new_data = NULL)
+#tmp <- prep(recipe_basic) |> bake(new_data = NULL)
 
 # model specifications ----
-rf_mod <- rand_forest(min_n = tune(), 
-                      mtry = tune(),
-                      trees = 1000) |> 
+lasso_mod <- linear_reg(
+  mixture = 1,
+  penalty = tune()
+) |> 
   set_mode("regression") |> 
-  set_engine("ranger", importance = "impurity") 
-
+  set_engine("glmnet") 
+  
 
 # define workflows ----
-rf_wflow <-
+lasso_wflow <-
   workflow() |> 
-  add_model(rf_mod) |> 
+  add_model(lasso_mod) |> 
   add_recipe(recipe_basic)
 
 
 # hyperparameter tuning values ----
 
-rf_params <- extract_parameter_set_dials(rf_mod) |> 
-  update(mtry = mtry(c(25,75)))
+lasso_params <- extract_parameter_set_dials(lasso_mod) |> 
+  update(penalty = penalty(c(-5,-0.2)))
 
 # build tuning grid
-rf_grid <- grid_regular(rf_params, levels = 3)
+lasso_grid <- grid_regular(lasso_params, levels = 5)
 
 # fit workflow/model ----
-rf_tuned <- rf_wflow |> 
+lasso_tuned <- lasso_wflow |> 
   tune_grid(
-    resamples = rf_folds,
-    grid = rf_grid,
+    resamples = lasso_folds,
+    grid = lasso_grid,
     metrics = metric_set(mae),
     control = control_grid(save_workflow = T)
   )
-
+  
 # extract best model (optimal tuning parameters)
+# autoplot(lasso_tuned, metric = "mae")
+# show_best(lasso_tuned, metric = "mae")
+# select_best(lasso_tuned, metric = "mae")
 
-# autoplot(rf_tuned, metric = "mae")
-
-optimal_wflow <- extract_workflow(rf_tuned) |> 
-  finalize_workflow(select_best(rf_tuned, metric = "mae"))
+optimal_wflow <- extract_workflow(lasso_tuned) |> 
+  finalize_workflow(select_best(lasso_tuned, metric = "mae"))
 # fit best model/results
 
-var_select_fit_rf <- fit(optimal_wflow, airbnb_train)
+var_select_fit_lasso <- fit(optimal_wflow, airbnb_train)
 
 # write out variable selection results ----
-vip::vi(var_select_fit_rf)
+imp_var_lasso <- var_select_fit_lasso |> 
+  tidy() |> 
+  filter(estimate != 0) |> 
+  pull(term)
 
-imp_var_rf <- vip::vi(var_select_fit_rf) |> 
-  arrange(desc(Importance)) |> 
-  slice_head(n = 34) |> 
-  pull(Variable)
-
-save(imp_var_rf, file = here("var_select/imp_var_rf.rda"))
+save(imp_var_lasso, file = here("attempt_2/data_vars/imp_var_lasso.rda"))
