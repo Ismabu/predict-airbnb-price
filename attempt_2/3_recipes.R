@@ -286,6 +286,24 @@ recipe_tree_lightgbm_all <- recipe(price ~., data = airbnb_train) |>
 save(recipe_tree_lightgbm_all,
      file = "attempt_2/recipes/recipe_tree_lightgbm_all.rda")
 
+# lightgbm recipe 9
+
+recipe_tree_lightgbm_oa <- recipe(price ~., data = airbnb_train) |>
+  step_rm(id, host_about, description) |>
+  step_date(host_since, first_review, last_review, features = "year",
+            keep_original_cols = F) |>
+  step_mutate(across(contains("year"), as.character)) |>
+  step_novel(all_nominal_predictors(), -amenities) |>
+  step_tokenize(amenities) |>
+  step_tokenfilter(amenities, max_tokens = 200) |>
+  step_tfidf(amenities, sparse = "yes") |>
+  step_string2factor(all_nominal_predictors()) |>
+  step_integer(all_nominal_predictors()) |>
+  step_zv(all_predictors())
+
+save(recipe_tree_lightgbm_oa,
+     file = "attempt_2/recipes/recipe_tree_lightgbm_oa.rda")
+
 # XGboost recipe 1
 
 recipe_tree_xg_na <- recipe(price ~., data = airbnb_train) |>
@@ -300,9 +318,117 @@ recipe_tree_xg_na <- recipe(price ~., data = airbnb_train) |>
   step_tokenfilter(amenities, max_tokens = 200) |>
   step_tokenfilter(description, max_tokens = 75) |>
   step_tokenfilter(host_about, max_tokens = 50 ) |>
-  step_tfidf(amenities, host_about, description, sparse = "no") |>
+  step_tfidf(amenities, host_about, description, sparse = "yes") |>
   step_string2factor(all_nominal_predictors()) |>
+  step_unknown(all_nominal_predictors(), new_level = "Missing") |>
+  step_dummy(all_nominal_predictors(), one_hot = TRUE) |>
   step_zv(all_predictors())
 
 save(recipe_tree_xg_na,
      file = "attempt_2/recipes/recipe_tree_xg_na.rda")
+
+# Lightgbm recipe 10
+
+recipe_tree_lightgbm_geo2 <- recipe(price ~., data = airbnb_train) |>
+  step_rm(id) |>
+  step_date(host_since, first_review, last_review, features = "year",
+            keep_original_cols = F) |>
+  step_mutate(across(contains("year"), as.character),
+              center_lat = case_when(
+                listing_location == "chicago" ~ 41.8839,
+                listing_location == "jersey city" ~ 40.7175,
+                listing_location == "washington dc" ~ 38.8951,
+                .default = NULL
+              ),
+              center_lon = case_when(
+                listing_location == "chicago" ~ -87.6316,
+                listing_location == "jersey city" ~ -74.0370,
+                listing_location == "washington dc" ~  -77.0364,
+                .default = NULL
+              ),
+              geo_dist = geosphere::distHaversine(
+                matrix(c(longitude, latitude), ncol = 2),
+                matrix(c(center_lon, center_lat), ncol = 2))
+  ) |>
+  step_rm(center_lat, center_lon) |>
+  step_novel(all_nominal_predictors(),
+             -c(amenities, host_about, description)) |>
+  step_tokenize(amenities, host_about, description) |>
+  step_stopwords(description, host_about) |>
+  step_tokenfilter(amenities, max_tokens = 200) |>
+  step_tokenfilter(description, max_tokens = 75) |>
+  step_tokenfilter(host_about, max_tokens = 50 ) |>
+  step_tfidf(amenities, host_about, description, sparse = "yes") |>
+  step_string2factor(all_nominal_predictors()) |>
+  step_integer(all_nominal_predictors()) |>
+  step_zv(all_predictors())
+
+save(recipe_tree_lightgbm_geo2, 
+     file = "attempt_2/recipes/recipe_tree_lightgbm_geo2.rda")
+
+# lightgbm recipe 11
+
+recipe_tree_lightgbm_oa2 <- recipe(price ~., data = airbnb_train) |>
+  step_rm(id, host_about, description) |>
+  step_date(host_since, first_review, last_review, features = "year",
+            keep_original_cols = F) |>
+  step_mutate(across(contains("year"), as.character)) |>
+  step_novel(all_nominal_predictors(), -amenities) |>
+  step_tokenize(amenities) |>
+  step_tokenfilter(amenities, max_tokens = 400) |>
+  step_tfidf(amenities, sparse = "yes") |>
+  step_string2factor(all_nominal_predictors()) |>
+  step_integer(all_nominal_predictors()) |>
+  step_zv(all_predictors())
+
+save(recipe_tree_lightgbm_oa2,
+     file = "attempt_2/recipes/recipe_tree_lightgbm_oa2.rda")
+
+# Lightgbm recipe 12
+
+recipe_tree_lightgbm_cor <- recipe(price ~., data = airbnb_train) |>
+  step_rm(id) |>
+  step_date(host_since, first_review, last_review, features = "year",
+            keep_original_cols = F) |>
+  step_mutate(across(contains("year"), as.character)) |>
+  step_novel(all_nominal_predictors(),
+             -c(amenities, host_about, description)) |>
+  step_tokenize(amenities, host_about, description) |>
+  step_stopwords(description, host_about) |>
+  step_tokenfilter(amenities, max_tokens = 200) |>
+  step_tokenfilter(description, max_tokens = 75) |>
+  step_tokenfilter(host_about, max_tokens = 50 ) |>
+  step_tfidf(amenities, host_about, description, sparse = "yes") |>
+  step_string2factor(all_nominal_predictors()) |>
+  step_integer(all_nominal_predictors()) |>
+  step_zv(all_predictors()) |> 
+  step_corr(all_predictors()) 
+
+save(recipe_tree_lightgbm_cor,
+     file = "attempt_2/recipes/recipe_tree_lightgbm_cor.rda")
+
+# Lightgbm recipe 13
+
+recipe_tree_lightgbm_len <- recipe(price ~., data = airbnb_train) |>
+  step_rm(id) |>
+  step_date(host_since, first_review, last_review, features = "year",
+            keep_original_cols = F) |>
+  step_mutate(across(contains("year"), as.character)) |>
+  step_novel(all_nominal_predictors(),
+             -c(amenities, host_about, description)) |>
+  step_tokenize(amenities, host_about, description) |>
+  step_stopwords(description, host_about) |>
+  step_tokenfilter(amenities, max_tokens = 200) |>
+  step_tokenfilter(description, max_tokens = 75) |>
+  step_tokenfilter(host_about, max_tokens = 50 ) |>
+  step_tfidf(amenities, host_about, description, sparse = "yes") |>
+  step_string2factor(all_nominal_predictors()) |>
+  step_lencode_mixed(host_neighbourhood, neighbourhood_cleansed,
+                   property_type,  room_type, host_location, 
+                   listing_location,
+                   outcome = vars(price)) |>
+  step_integer(all_nominal_predictors()) |>
+  step_zv(all_predictors())
+
+save(recipe_tree_lightgbm_len,
+     file = "attempt_2/recipes/recipe_tree_lightgbm_len.rda")
