@@ -1,0 +1,217 @@
+---
+title: "Predicting Airbnb Prices"
+subtitle: |
+  | Regression Prediction Problem
+  | Data Science 3 with R (STAT 301-3)
+author: "Ismail Abuelenein"
+pagetitle: "Regression Ismail Abuelenein"
+date: today
+
+format:
+  html:
+    toc: true
+    toc-depth: 4
+    toc-location: left
+    embed-resources: true
+    link-external-newwindow: true
+
+execute:
+  warning: false
+
+from: markdown+emoji
+reference-location: margin
+citation-location: margin
+---
+
+```{r}
+#| echo: FALSE
+#| label: Loading-pkgs-obj
+
+options(scipen = 999)
+
+#packages
+library(here)
+library(tidyverse)
+library(tidymodels)
+
+#objects
+load(here("attempt_2/results/tune_bt_lightgbm.rda"))
+load(here("attempt_2/results/tune_bt_lightgbm_na.rda"))
+load(here("attempt_2/results/tune_bt_xg_na.rda"))
+load(here("attempt_2/results/tune_bt_lightgbm_geo2.rda"))
+
+load(here("attempt_3/results/tune_bt_lightgbm_na_mae.rda"))
+load(here("attempt_3/results/tune_bt_lightgbm_na_rmse.rda"))
+
+```
+
+::: {.callout-tip icon="false"}
+## Github Repo Link
+
+<https://github.com/stat301-3-2026-spring/regression-prediction-problem-Ismabu-1.git>
+:::
+
+## Introduction
+
+This report presents a predictive modeling study aimed at estimating Airbnb listing prices using listing and host characteristics from Airbnb properties located in Chicago, Jersey City, and Washington, D.C., as of September 2025[^1]. The primary objective was to identify modeling and preprocessing strategies capable of exceeding the benchmark MAE of 175 on leaderboard test set evaluations.
+
+[^1]: [Kaggle Data Link](https://www.kaggle.com/competitions/regression-problem-2026/data)
+
+## Model Building
+
+### Data Cleaning and Preprocessing
+
+An initial exploratory review of the dataset identified several opportunities for cleaning and feature engineering. Existing variables were re-encoded appropriately for modeling. Several additional features were engineered from existing variables, such as whether the host appeared local to the listing city and the total number of listed amenities. Missing values represented by placeholder text were converted to proper missing values, and several highly extreme values in reservation related variables were capped to reduce the influence of implausible observations. The only difference in preprocessing between the two selected models is that one of them performs a log 10 transformation of the outcome variable whereas the other does not. Model evaluation was performed using five-fold cross-validation with three repeats.
+
+### Model Selection
+
+::: {.callout-important icon=false}
+## Disclaimer
+We were given access to the private leaderboard and I was able to view my models' performances. This helped inform model selection
+:::
+
+During the first attempt, multiple model types were evaluated and tree-based methods significantly outperformed the rest. Based on these findings, boosted tree models were selected for further investigation in additional attempts. Both XGBoost and LightGBM implementations were tested in attempt 2, and LightGBM produced slightly stronger performance. Consequently, model development focused on LightGBM-based boosted tree models.
+
+The final two submissions were selected because they represented both strong predictive performance and a fundamental difference in preprocessing strategy. The first model is the best performing model on the public leaderboard whereas the second model incorporated all of the strengths of the first model while transforming the outcome to try and find performance boosts (and it performed the best on the private leaderboard). A lot of testing went into the creation of the final two models, and these were the best of the bunch.
+
+### Model One: LightGBM Boosted Tree No Imputation (W/O Outcome Transformation)
+
+#### Feature Engineering
+
+The feature engineering strategy was heavily informed by extensive experimentation and iteration during the model building process. Date variables were transformed into year-based predictors, and text fields describing listings, amenities, and hosts were tokenized, filtered with fixed values based on the results obtained from earlier models (200 tokens retained for amenities, 75 for description, and 50 for host bio), and converted into sparse TF-IDF matrices. Common stop words were removed from longer narrative text fields before transformation. Remaining categorical variables were converted into integer encodings rather than dummy variables, while no explicit imputation procedures were performed. Zero-variance predictors were subsequently removed. These decisions were motivated by the fact that LightGBM can natively accommodate missing values and categorical predictors. Introducing additional imputation or extensive encoding may have removed potentially informative signals from the data. Additionally, tokenizing the text variables and representing them using TF-IDF allowed the model to identify informative words associated with Airbnb pricing, including information related to amenities, host descriptions, and listing characteristics.
+
+#### Tuning
+
+This model tuned 5 hyperparameters while additionally fixing the maximum number of terminal leaves (num_leaves) at 58 based on prior experimentation. Refer to @tbl-1 for explored ranges and optimal values. A space-filling grid search was used with 40 different parameter combinations. The results of the tuning process can be viewed in @fig-1.
+
+```{r}
+#| echo: FALSE
+#| label: tbl-1
+#| tbl-cap: LightGBM Boosted Tree No Imputation W/O Outcome Transformation Tuning Ranges and Best Value
+
+select_best(tune_bt_lightgbm_na, metric = "mae") |> 
+  select(-.config) |> 
+  pivot_longer(
+    cols = everything(),
+    names_to = "Parameter",
+    values_to = "Best Value"
+  ) |> 
+  mutate(
+    Range = c("50 - 200","750 - 3250","2 - 40","6 - 10","-3 - -0.5 (log 10)"),
+    `Best Value` = ifelse(
+      Parameter == "learn_rate",
+      format(round(`Best Value`, 4)),
+      as.character(round(`Best Value`, 0))
+    ),
+    Description = c("# vars sampled at split","# of trees","min observations in node","max # splits per tree","contribution of each tree")
+  ) |>
+  relocate(Range, .before = `Best Value`) |> 
+  knitr::kable()
+```
+
+```{r}
+#| echo: FALSE
+#| label: fig-1
+#| fig-cap: LightGBM Boosted Tree No Imputation W/O Outcome Transformation Autoplot
+
+autoplot(tune_bt_lightgbm_na, metric = "mae")
+
+```
+
+### Model Two: LightGBM Boosted Tree No Imputation (W/ Outcome Transformation)
+
+#### Feature Engineering
+
+The feature engineering strategy for this model was identical to that of the previous model, the only difference being that the outcome variable was log transformed. 
+
+#### Tuning
+
+This model tuned the same five hyperparameters as the first model over the same ranges with the only differences being that the maximum number of terminal leaves (num_leaves) was fixed at 17 instead based on prior experimentation. Refer to @tbl-2 for explored ranges and optimal values. The results of the tuning process can be viewed in @fig-2. One important note is that since the outcome was transformed, I tested models that prioritized both mae and rmse; the selected model prioritized rmse so the tuning results are based off the best rmse.
+
+```{r}
+#| echo: FALSE
+#| label: tbl-2
+#| tbl-cap: LightGBM Boosted Tree No Imputation W/ Outcome Transformation Tuning Ranges and Best Value
+
+select_best(tune_bt_lightgbm_na_rmse, metric = "rmse") |> 
+  select(-.config) |> 
+  pivot_longer(
+    cols = everything(),
+    names_to = "Parameter",
+    values_to = "Best Value"
+  ) |> 
+  mutate(
+    Range = c("50 - 200","750 - 3250","2 - 40","6 - 10","-3 - -0.5 (log 10)"),
+    `Best Value` = ifelse(
+      Parameter == "learn_rate",
+      format(round(`Best Value`, 2)),
+      as.character(round(`Best Value`, 0))
+    ),
+    Description = c("# vars sampled at split","# of trees","min observations in node","max # splits per tree","contribution of each tree")
+  ) |>
+  relocate(Range, .before = `Best Value`) |> 
+  knitr::kable()
+```
+
+```{r}
+#| echo: FALSE
+#| label: fig-2
+#| fig-cap: LightGBM Boosted Tree No Imputation W/ Outcome Transformation Autoplot
+
+autoplot(tune_bt_lightgbm_na_rmse, metric = "rmse")
+```
+
+
+### Model Results
+
+Because one model was trained on the original outcome scale while the other was trained on a log-transformed outcome scale, their cross-validation metrics are not directly comparable. Consequently, model selection relied primarily on leaderboard performance. On the public leaderboard, the non transformed model scored about a 180 whereas the transformed model scored a 230 (the best of any of the transformed models). On the private board the two models easily exceeded the benchmark MAE of 175 with scores of approximately 130 and 120 respectively. The following tables compare the cross-validation performance of each of the models with a few other models having similar preprocessing (log10 transformed outcome vs not transformed). @tbl-3 compares untransformed models and @tbl-4 shows transformed models. 
+
+```{r}
+#| echo: FALSE
+#| label: tbl-3
+#| tbl-cap: Model comparison untransformed
+
+model_results <- as_workflow_set(
+  imputation_lightgbm = tune_bt_lightgbm,
+  selected_model = tune_bt_lightgbm_na,
+  xgboost_no_imputation = tune_bt_xg_na,
+  lightgbm_geographic_features = tune_bt_lightgbm_geo2,
+)
+
+model_results |>
+  collect_metrics() |>
+  filter(.metric == "mae") |>
+  slice_min(mean, with_ties = F, by = wflow_id) |>
+  arrange(mean) |>
+  select(Model = wflow_id, MAE = mean, 'Std Error' = std_err) |>
+  knitr::kable()
+```
+
+```{r}
+#| echo: FALSE
+#| label: tbl-4
+#| tbl-cap: Model comparison transformed
+
+model_results <- as_workflow_set(
+  lightgbm_no_imputation_mae = tune_bt_lightgbm_na_mae,
+  selected_model = tune_bt_lightgbm_na_rmse)
+
+model_results |>
+  collect_metrics() |>
+  filter(.metric == "mae") |>
+  slice_min(mean, with_ties = F, by = wflow_id) |>
+  arrange(mean) |>
+  select(Model = wflow_id, MAE = mean, 'Std Error' = std_err) |>
+  knitr::kable()
+```
+
+@tbl-3 shows us that the selected model was the best performing model of the non transformed group with an MAE of 144, with the xgboost variant of the same feature engineering technique scoring about 5 points less. With the transformed group in @tbl-4, however, the model prioritizing MAE performed better on the resamples. When the two were compared on the public leaderboard, however, the rmse model (selected model) performed about 15-20 points better. This could be because the public leaderboard has many outliers, and the rmse model fits those outliers better. Both models had their submissions cleaned up, with predictions below 25 being set to 50, anything between 15k to 45k being set to 40k, and anything above 45k being set to 50k, based off data exploration indicating these price distribution trends. 
+
+## Conclusions
+
+This project developed and evaluated multiple boosted tree models for predicting Airbnb listing prices using listing characteristics, host information, and text-derived features. Through extensive experimentation across multiple modeling approaches, LightGBM-based boosted trees consistently demonstrated the strongest predictive performance and became the focus of model development. The two final submissions were selected because they represented both strong predictive performance and distinct preprocessing strategies. The first model used the original outcome scale and achieved the strongest performance on the public leaderboard, while the second model incorporated a log-transformed outcome and ultimately produced the strongest private leaderboard performance. Both models substantially exceeded the benchmark MAE of 175, achieving private leaderboard scores of approximately 130 and 120, respectively. Several findings emerged from this work. First, preserving missingness and avoiding unnecessary imputation proved beneficial when using LightGBM. Second, text-derived features generated through tokenization and TF-IDF transformations contributed meaningful information related to listing characteristics. Third, engineering additional features did not always improve performance. Overall, the modeling process successfully produced prediction models that substantially exceeded the project benchmark while demonstrating the value of targeted feature engineering, text processing, and carefully tuned boosted tree methods for Airbnb price prediction.
+
+## Comment on Generative AI Use
+
+Generative AI was used for error debugging and occasionally used to proofread sentences or paragraphs. Error debugging entailed copying an error into chatGPT and using its explanation to try to find and fix the error in my code. Proofreading entailed copying a written section into chatGPT and asking it to proofread, and then either pasting the output into the report or incorporating aspects of it.
+
