@@ -1,4 +1,32 @@
-## Regression Prediction Problem
+## Disclaimer
 
-Very basic initial repo to get started with this prediction problem.
+Due to the organization of this repository, this attempt contains a large number
+of different models which could be considered individual attempts, however only 
+a small amount resulted in submissions. All share the same data cleaning and 
+therefore were combined in this attempt folder
 
+## Sub-Folders / directories
+
+- [data_vars/](data_vars): contains the data folds and variable selection lists for this attempt
+
+- [recipes/](recipes): contains all of the recipes for this attempt
+
+- [results/](results): contains all of the tuned models and finalized models for this attempt
+
+## Files / scripts:
+
+- `1_initial_setup.R`: initial data cleaning & forming of resamples
+- `2_var_dartvc.R`: dartvc variable selection script
+- `3_recipes.R`: feature engineering for various models
+- `4_fit_lm.R`: fitting of linear regression to resamples
+- `4_tune_bt.R`: tuning boosted tree model and fitting to resamples 
+- `4_tune_en.R`: tuning elastic net model and fitting to resamples 
+- `4_tune_knn.R`: tuning k-nearest neighbors models and fitting to resamples 
+- `4_tune_mars.R`: tuning MARS models and fitting to resamples 
+- `4_tune_nn.R`: tuning neural network models and fitting to resamples 
+- `4_tune_rf.R`: tuning random forest model and to resamples 
+- `4_tune_svm_poly.R`: tuning polynomial support vector machine models and fitting to resamples 
+- `4_tune_svm_radial.R`: tuning radial support vector machine models and fitting to resamples
+- `5_model_analysis.R`: analysis/comparison of models fit to resamples, final model selection
+- `6_train_final_model.R`: fitting final models to training data 
+- `7_assess_final_model.R`: predicting on test set and creating submissions using final models 

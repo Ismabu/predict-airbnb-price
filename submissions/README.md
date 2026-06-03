@@ -1,4 +1,7 @@
-## Regression Prediction Problem
+## About
 
-Very basic initial repo to get started with this prediction problem.
+This folder contains all of the final submissions. First number of each submission
+indicates the attempt that created it, the letters at the end indicate the model 
+that created the predictions. Different numbers in between the first number and 
+letters indicate variations and iterations
 

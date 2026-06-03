@@ -25,8 +25,3 @@ model_results |>
   select(Model = wflow_id, MAE = mean, 'Std Error' = std_err, n) |> 
   knitr::kable()
 
-# select_best(tune_bt_lightgbm_na, metric = "mae")
-# autoplot(tune_bt_lightgbm_na, metric = "mae")
-# autoplot(tune_bt_lightgbm_wide, metric = "mae")
-# autoplot(tune_bt_lightgbm_tf, metric = "mae")
-# autoplot(tune_bt_lightgbm_geo, metric = "mae")

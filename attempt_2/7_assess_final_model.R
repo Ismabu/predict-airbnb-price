@@ -33,6 +33,32 @@ load("attempt_2/results/final_fit_bt_lgbm_na.rda")
 # 
 # write_csv(airbnb_results_bt_lgbm, file = "submissions/attempt_2.0_bt_lgbm.csv")
 
+#add predictions to test data
+
+# airbnb_results_bt_lgbm <- airbnb_test |> 
+#   select(id) |> 
+#   bind_cols(predict(final_fit_bt_lgbm, airbnb_test)) |> 
+#   rename(predicted = .pred)
+# 
+# write_csv(airbnb_results_bt_lgbm, file = "submissions/attempt_2.0.1_bt_lgbm.csv")
+
+#add predictions to test data
+
+# airbnb_results_bt_lgbm <- airbnb_test |> 
+#   select(id) |> 
+#   bind_cols(predict(final_fit_bt_lgbm, airbnb_test)) |> 
+#   rename(predicted = .pred) |>   
+#   mutate(
+#     predicted = case_when(
+#       predicted < 25 ~ 50,
+#       between(predicted, 15000, 42000) ~ 40000,
+#       predicted > 42000 ~ 50000,
+#       T ~ predicted
+#     )
+#   )
+# 
+# write_csv(airbnb_results_bt_lgbm, file = "submissions/attempt_2.0.2_bt_lgbm.csv")
+
 # #add predictions to test data
 # 
 # airbnb_results_bt_lgbm_nn <- airbnb_test |> 
